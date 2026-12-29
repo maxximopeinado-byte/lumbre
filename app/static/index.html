@@ -379,7 +379,7 @@ async function accionLibro(accion,l){
 }
 async function borrarLibro(l){
   const r=await pregunta({titulo:"¿Mover a la papelera?",aceptar:"Mover a la papelera",peligro:true,cuerpo:`<p>«${esc(l.titulo||l.archivo)}» se guardará en la papelera 30 días. Lo ya traducido sigue en la memoria.</p>`});if(!r)return;
-  try{await api(`/api/libros/${l.id}`,{method:"DELETE"});await biblioteca();tostada("Libro en la papelera","Deshacer",async()=>{await post(`/api/libros/${l.id}/restaurar`,{});biblioteca()})}catch(e){tostada(e.message)}
+  try{await api(`/api/libros/${l.id}`,{method:"DELETE"});await biblioteca();tostada("Libro en la papelera","Deshacer",async()=>{try{await post(`/api/libros/${l.id}/restaurar`,{});const y=scrollY;await biblioteca();scrollTo(0,y);tostada(`Deshecho. «${l.titulo||l.archivo}» vuelve a tu biblioteca`)}catch(e){tostada(e.message)}})}catch(e){tostada(e.message)}
 }
 function tarjeta(l){
   const[f,t]=color(l.id);const activo=ACTIVOS.includes(l.estado),puede=["pausado","detenido","error"].includes(l.estado)&&l.opciones?.motor;
